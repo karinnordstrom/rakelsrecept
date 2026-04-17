@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rakels — Receptsamling</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #EDECE0;
+    --warm-white: #F2F1E8;
+    --ink: #0D1117;
+    --brown: #1C2B3A;
+    --terracotta: #3D5470;
+    --sage: #7A94AD;
+    --gold: #5A7A9A;
+    --muted: #6A849A;
+    --border: #C8CEDD;
+    --card-bg: #F5F4EC;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); min-height: 100vh; overflow-x: hidden; }
+
+  header { background: var(--ink); padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; border-bottom: 3px solid var(--sage); }
+  .logo { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.6rem; color: var(--cream); letter-spacing: 0.02em; }
+  .logo span { color: var(--gold); font-style: normal; font-size: 0.75rem; display: block; letter-spacing: 0.2em; text-transform: uppercase; font-family: 'DM Sans', sans-serif; font-weight: 300; margin-top: -4px; }
+  nav { display: flex; gap: 8px; }
+  nav button { background: none; border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 7px 16px; border-radius: 20px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; transition: all 0.2s; }
+  nav button:hover, nav button.active { background: var(--terracotta); border-color: var(--terracotta); }
+
+  .container { max-width: 1100px; margin: 0 auto; padding: 32px 24px; }
+
+  .search-bar { display: flex; gap: 12px; margin-bottom: 32px; }
+  .search-bar input { padding: 14px 20px; border: 2px solid var(--border); border-radius: 12px; font-family: 'DM Sans', sans-serif; font-size: 1rem; background: var(--card-bg); color: var(--ink); transition: border-color 0.2s; outline: none; }
+  .search-bar input:focus { border-color: var(--terracotta); }
+  .input-clearable { position: relative; flex: 1; display: flex; }
+  .input-clearable input { width: 100%; padding-right: 36px; }
+  .clear-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--muted); font-size: 0.85rem; line-height: 1; padding: 2px 4px; border-radius: 50%; transition: color 0.15s, background 0.15s; display: none; }
+  .clear-btn:hover { color: var(--ink); background: var(--border); }
+  .clear-btn.visible { display: block; }
+  .search-bar input::placeholder { color: var(--muted); }
+
+  .btn { padding: 14px 22px; border-radius: 12px; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500; transition: all 0.2s; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .btn-primary { background: var(--terracotta); color: #fff; }
+  .btn-primary:hover { background: #2d4060; transform: translateY(-1px); }
+  .btn-sage { background: var(--sage); color: #fff; }
+  .btn-gold { background: var(--sage); color: #fff; }
+  .btn-gold:hover { background: #6a849a; }
+  .btn-outline { background: none; border: 2px solid var(--border); color: var(--ink); }
+  .btn-outline:hover { border-color: var(--terracotta); color: var(--terracotta); }
+  .btn-sm { padding: 8px 14px; font-size: 0.82rem; }
+
+  .collections-row { display: flex; gap: 8px; margin-bottom: 28px; overflow-x: auto; padding-bottom: 4px; }
+  .collection-chip { white-space: nowrap; padding: 6px 16px; border-radius: 20px; border: 1.5px solid var(--border); background: var(--card-bg); cursor: pointer; font-size: 0.85rem; transition: all 0.2s; color: var(--muted); }
+  .collection-chip:hover { border-color: var(--sage); color: var(--sage); }
+  .collection-chip.active { background: var(--terracotta); color: #fff; border-color: var(--terracotta); }
+
+  .recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+  .recipe-card { background: var(--card-bg); border-radius: 16px; overflow: hidden; border: 1px solid var(--border); transition: transform 0.25s, box-shadow 0.25s; cursor: pointer; position: relative; }
+  .recipe-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(28,26,24,0.12); }
+  .recipe-card-img { position: relative; width: 100%; height: 180px; min-height: 180px; background: linear-gradient(135deg, #c8cedd 0%, #b0becc 100%); display: flex; align-items: center; justify-content: center; font-size: 3rem; overflow: hidden; flex-shrink: 0; }
+  .recipe-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; position: absolute; top: 0; left: 0; }
+  .recipe-card-body { padding: 18px; }
+  .recipe-card-tag { display: inline-block; font-size: 0.72rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; padding: 3px 10px; border-radius: 10px; margin-bottom: 8px; }
+  .tag-dinner { background: #dde4ee; color: #3D5470; }
+  .tag-breakfast { background: #d8e4f0; color: #2d4a6a; }
+  .tag-lunch { background: #ccd8e8; color: #1C2B3A; }
+  .tag-dessert { background: #dde6f0; color: #3D5470; }
+  .tag-snack { background: #d0dcea; color: #2d4a6a; }
+  .tag-custom1 { background: #dde8e4; color: #2d5a4a; }
+  .tag-custom2 { background: #e8dde8; color: #5a2d5a; }
+  .tag-custom3 { background: #e8e4dd; color: #5a4a2d; }
+  .recipe-card-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 6px; line-height: 1.3; }
+  .recipe-card-meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 14px; margin-bottom: 10px; }
+  .recipe-card-collection { font-size: 0.78rem; color: var(--sage); font-weight: 500; }
+  .recipe-fav { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.9); border: none; border-radius: 50%; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1rem; transition: transform 0.2s; }
+  .recipe-fav:hover { transform: scale(1.2); }
+
+  .empty-state { text-align: center; padding: 64px 24px; color: var(--muted); }
+  .empty-state .icon { font-size: 4rem; margin-bottom: 16px; }
+  .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--ink); margin-bottom: 8px; }
+  .empty-state p { font-size: 0.9rem; line-height: 1.6; }
+
+  .modal-overlay { position: fixed; inset: 0; background: rgba(28,26,24,0.6); backdrop-filter: blur(4px); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 20px; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal { background: var(--warm-white); border-radius: 20px; width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; padding: 36px; transform: translateY(20px); transition: transform 0.25s; position: relative; }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-close { position: absolute; top: 16px; right: 20px; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--muted); line-height: 1; }
+  .modal-close:hover { color: var(--ink); }
+  .modal h2 { font-family: 'Playfair Display', serif; font-size: 1.6rem; margin-bottom: 24px; color: var(--ink); }
+
+  .form-group { margin-bottom: 18px; }
+  .form-group label { display: block; font-size: 0.82rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 7px; }
+  .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 12px 16px; border: 2px solid var(--border); border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; background: #fff; color: var(--ink); outline: none; transition: border-color 0.2s; }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--terracotta); }
+  .form-group textarea { resize: vertical; min-height: 100px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  .scan-thumb { position:relative; width:80px; height:80px; border-radius:8px; overflow:hidden; border:1px solid var(--border); flex-shrink:0; }
+  .scan-thumb img { width:100%; height:100%; object-fit:cover; display:block; }
+  .scan-thumb-del { position:absolute; top:2px; right:2px; background:rgba(13,17,23,0.7); color:#fff; border:none; border-radius:50%; width:20px; height:20px; font-size:0.65rem; cursor:pointer; display:flex; align-items:center; justify-content:center; line-height:1; }
+  .scan-thumb-del:hover { background:rgba(192,57,43,0.9); }
+  .photo-upload-area { border: 2px dashed var(--border); border-radius: 12px; padding: 32px; text-align: center; cursor: pointer; transition: all 0.2s; background: #eaecf4; display: block; }
+  .photo-btn-row { display: flex; gap: 8px; margin-top: 10px; }
+  .photo-btn-row .btn { flex: 1; justify-content: center; }
+  .photo-upload-area:hover { border-color: var(--terracotta); background: #dde4f0; }
+  .photo-upload-area.has-image { padding: 0; border-style: solid; overflow: hidden; }
+  .photo-upload-area.has-image img { width: 100%; border-radius: 10px; max-height: 200px; object-fit: cover; display: block; }
+  .photo-upload-area .upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .photo-upload-area p { color: var(--muted); font-size: 0.88rem; }
+  .photo-upload-area input[type="file"] { display: none; }
+
+  .ai-section { background: linear-gradient(135deg, #0D1117 0%, #1C2B3A 100%); border-radius: 16px; padding: 28px; margin-bottom: 32px; color: #fff; }
+  .ai-section h3 { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 6px; color: var(--gold); }
+  .ai-section p { font-size: 0.85rem; opacity: 0.7; margin-bottom: 16px; }
+  .ai-input-row { display: flex; gap: 10px; }
+  .ai-input-row input { flex: 1; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; }
+  .ai-input-row input::placeholder { color: rgba(255,255,255,0.35); }
+  .ai-input-row input:focus { border-color: var(--gold); }
+  .ai-response { margin-top: 16px; background: rgba(255,255,255,0.07); border-radius: 10px; padding: 16px; font-size: 0.88rem; line-height: 1.7; display: none; border-left: 3px solid var(--gold); }
+  .ai-response.visible { display: block; }
+  .ai-loading { display: none; align-items: center; gap: 10px; margin-top: 14px; font-size: 0.85rem; opacity: 0.7; }
+  .ai-loading.visible { display: flex; }
+  .dot-pulse { display: flex; gap: 4px; }
+  .dot-pulse span { width: 6px; height: 6px; background: var(--gold); border-radius: 50%; animation: pulse 1.2s infinite; }
+  .dot-pulse span:nth-child(2) { animation-delay: 0.2s; }
+  .dot-pulse span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes pulse { 0%, 80%, 100% { opacity: 0.3; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+
+  .recipe-detail-img { width: calc(100% + 72px); margin: -36px -36px 24px -36px; height: 220px; background: linear-gradient(135deg, #c8cedd 0%, #b0becc 100%); display: flex; align-items: center; justify-content: center; font-size: 5rem; overflow: hidden; }
+  .recipe-detail-img img { width: 100%; height: 100%; object-fit: cover; }
+  .recipe-detail-header { margin-bottom: 20px; }
+  .recipe-detail-header h2 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-bottom: 8px; }
+  .recipe-meta-row { display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.85rem; color: var(--muted); margin-bottom: 10px; }
+  .recipe-detail-section h4 { font-size: 0.75rem; font-weight: 500; text-transform: uppercase; letter-spacing: 0.1em; color: var(--sage); margin-bottom: 10px; margin-top: 20px; }
+  .recipe-detail-section p, .recipe-detail-section li { font-size: 0.9rem; line-height: 1.7; color: #444; }
+  .recipe-detail-section ul { padding-left: 18px; }
+  .recipe-detail-section li { margin-bottom: 4px; }
+  .recipe-source { background: #dde6f0; border-left: 3px solid var(--terracotta); padding: 10px 14px; border-radius: 0 8px 8px 0; font-size: 0.88rem; margin-top: 10px; }
+  .recipe-notes { background: #e2e8f0; border-left: 3px solid var(--sage); padding: 14px 16px; border-radius: 0 8px 8px 0; font-size: 0.88rem; line-height: 1.6; color: #1C2B3A; margin-top: 10px; font-style: italic; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+
+  .ai-extract-status { padding: 10px 14px; background: #dde6f0; border-radius: 8px; font-size: 0.85rem; color: #3D5470; margin-bottom: 10px; border: 1px solid #b0becc; display: none; }
+
+  .settings-section { background: var(--cream); border-radius: 12px; padding: 18px; border: 1px solid var(--border); }
+  .settings-section-title { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 14px; }
+  .settings-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .settings-item { display: flex; align-items: center; justify-content: space-between; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 14px; font-size: 0.9rem; }
+  .settings-item span { flex: 1; }
+  .settings-item .item-count { font-size: 0.75rem; color: var(--muted); margin-right: 10px; }
+  .settings-item-del { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 1rem; padding: 2px 6px; border-radius: 4px; transition: all 0.15s; line-height: 1; }
+  .settings-item-del:hover { background: #fce4e4; color: #c0392b; }
+  .settings-add-row { display: flex; gap: 8px; align-items: center; }
+  .settings-add-row input { flex: 1; padding: 9px 12px; border: 2px solid var(--border); border-radius: 8px; font-family: "DM Sans", sans-serif; font-size: 0.9rem; background: var(--card-bg); color: var(--ink); outline: none; transition: border-color 0.2s; }
+  .settings-add-row input:focus { border-color: var(--terracotta); }
+  .settings-empty { font-size: 0.82rem; color: var(--muted); font-style: italic; padding: 6px 2px; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--ink); color: #fff; padding: 12px 24px; border-radius: 30px; font-size: 0.88rem; z-index: 500; transition: transform 0.3s; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 600px) {
+    header { padding: 14px 16px; }
+    .logo { font-size: 1.3rem; }
+    nav button { padding: 6px 12px; font-size: 0.78rem; }
+    .container { padding: 20px 16px; }
+    .form-row { grid-template-columns: 1fr; }
+    .modal { padding: 24px; }
+    .recipe-detail-img { width: calc(100% + 48px); margin: -24px -24px 24px -24px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Rakels<span>Receptsamling</span></div>
+  <nav>
+    <button class="active" onclick="showView('recipes')">📚 Recept</button>
+    <button onclick="showView('suggest')">✨ Förslag</button>
+    <button onclick="openSettingsModal()" style="border-color:rgba(255,255,255,0.15)">⚙️</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- RECIPES VIEW -->
+  <div id="view-recipes">
+    <div class="search-bar">
+      <div class="input-clearable">
+        <input type="text" id="searchInput" placeholder="Sök på namn, ingrediens eller samling…" oninput="filterRecipes(); toggleClear('searchInput','clearSearch')">
+        <button class="clear-btn" id="clearSearch" onclick="clearInput('searchInput','clearSearch', filterRecipes)" title="Rensa">✕</button>
+      </div>
+      <button class="btn btn-primary" onclick="openAddModal()">📷 Lägg till recept</button>
+    </div>
+    <div class="collections-row" id="collectionsRow"></div>
+    <div class="recipe-grid" id="recipeGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="icon">🍽️</div>
+      <h3>Din kokbok är tom</h3>
+      <p>Ta ett foto av ett recept eller lägg till ett manuellt.<br>Din samling visas här.</p>
+    </div>
+  </div>
+
+  <!-- SUGGEST VIEW -->
+  <div id="view-suggest" style="display:none">
+    <div class="ai-section">
+      <h3>✨ Receptförslag</h3>
+      <p>Berätta vad du är sugen på, vilka ingredienser du har, eller ställ en fråga om dina recept.</p>
+      <div class="ai-input-row">
+        <div class="input-clearable" style="flex:1">
+          <input type="text" id="aiInput" placeholder="T.ex. något snabbt med kyckling och citron…" onkeydown="if(event.key==='Enter') askAI()" oninput="toggleClear('aiInput','clearAI')" style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#fff;border-radius:10px;padding:12px 36px 12px 16px;font-size:0.9rem;width:100%;outline:none;font-family:'DM Sans',sans-serif;">
+          <button class="clear-btn" id="clearAI" onclick="clearInput('aiInput','clearAI', ()=>{})" title="Rensa" style="color:rgba(255,255,255,0.5);">✕</button>
+        </div>
+        <button class="btn btn-gold" onclick="askAI()">Fråga</button>
+      </div>
+      <div class="ai-loading" id="aiLoading"><div class="dot-pulse"><span></span><span></span><span></span></div> Tänker…</div>
+      <div class="ai-response" id="aiResponse"></div>
+    </div>
+    <h3 style="font-family:'Playfair Display',serif; margin-bottom:16px; font-size:1.1rem; color:var(--muted)">Dina sparade recept</h3>
+    <div class="recipe-grid" id="recipeGridSuggest"></div>
+  </div>
+
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="addModal" onclick="closeIfOverlay(event,'addModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('addModal')">✕</button>
+    <h2 id="addModalTitle">Lägg till nytt recept</h2>
+
+    <!-- SECTION 1: Scan recipe from images (multiple) -->
+    <div class="form-group">
+      <label>📖 Läs in recept från bild</label>
+      <p style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;line-height:1.5">Lägg till en eller flera bilder — AI läser av alla och sätter ihop receptet automatiskt.</p>
+      <div id="scanThumbsRow" style="display:none;flex-wrap:wrap;gap:8px;margin-bottom:10px"></div>
+      <div class="photo-btn-row">
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('scanInput').click()">🖼 Välj från bibliotek</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('scanCameraInput').click()">📷 Ta foto</button>
+        <button type="button" class="btn btn-primary btn-sm" id="scanAnalyzeBtn" style="display:none" onclick="analyzeAllScanPhotos()">🤖 Läs av</button>
+      </div>
+      <input type="file" id="scanInput" accept="image/*" style="display:none" onchange="addScanPhoto(event)">
+      <input type="file" id="scanCameraInput" accept="image/*" capture="environment" style="display:none" onchange="addScanPhoto(event)">
+    </div>
+
+    <div class="ai-extract-status" id="aiExtractStatus"><span id="aiExtractMsg"></span></div>
+
+    <!-- SECTION 2: Food photo -->
+    <div class="form-group">
+      <label>🍽 Foto på rätten</label>
+      <div class="photo-upload-area" id="foodPhotoArea" onclick="document.getElementById('foodPhotoInput').click()">
+        <div class="upload-icon">📸</div>
+        <p>Lägg till ett foto på hur rätten ser ut<br><small style="opacity:.6">Visas på receptkortet</small></p>
+      </div>
+      <div class="photo-btn-row">
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('foodPhotoInput').click()">🖼 Välj från bibliotek</button>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('foodCameraInput').click()">📷 Ta foto</button>
+      </div>
+      <input type="file" id="foodPhotoInput" accept="image/*" style="display:none" onchange="handleFoodPhoto(event)">
+      <input type="file" id="foodCameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleFoodPhoto(event)">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Receptnamn *</label>
+        <input type="text" id="recipeName" placeholder="T.ex. Pasta Carbonara">
+      </div>
+      <div class="form-group">
+        <label>Samling</label>
+        <input type="text" id="recipeCollection" placeholder="T.ex. Italienskt, Vardag" list="collectionList">
+        <datalist id="collectionList"></datalist>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Kategori</label>
+        <select id="recipeCategory"></select>
+      </div>
+      <div class="form-group">
+        <label>Tid</label>
+        <input type="text" id="recipeTime" placeholder="T.ex. 30 min">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Ingredienser</label>
+      <textarea id="recipeIngredienser" placeholder="Lista ingredienser, en per rad…"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Instruktioner</label>
+      <textarea id="recipeInstruktioner" placeholder="Steg-för-steg-instruktioner…" style="min-height:120px"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Källa</label>
+      <input type="text" id="recipeSource" placeholder="T.ex. Buffé, Mormors kokbok, https://…">
+    </div>
+    <div class="form-group">
+      <label>Anteckningar</label>
+      <input type="text" id="recipeNotes" placeholder="Tips eller variationer?">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="saveRecipe()">Spara recept</button>
+      <button class="btn btn-outline" onclick="closeModal('addModal')">Avbryt</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECIPE DETAIL MODAL -->
+<div class="modal-overlay" id="detailModal" onclick="closeIfOverlay(event,'detailModal')">
+  <div class="modal" id="detailModalContent"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settingsModal" onclick="closeIfOverlay(event,'settingsModal')">
+  <div class="modal" style="max-width:520px">
+    <button class="modal-close" onclick="closeModal('settingsModal')">✕</button>
+    <h2>⚙️ Inställningar</h2>
+
+    <!-- COLLECTIONS -->
+    <div class="settings-section">
+      <div class="settings-section-title">📁 Samlingar</div>
+      <div class="settings-list" id="settingsCollectionList"></div>
+      <div class="settings-add-row">
+        <input type="text" id="newCollectionInput" placeholder="Ny samling…" onkeydown="if(event.key==='Enter') addCollection()">
+        <button class="btn btn-primary btn-sm" onclick="addCollection()">+ Lägg till</button>
+      </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="settings-section" style="margin-top:28px">
+      <div class="settings-section-title">🏷 Kategorier</div>
+      <div class="settings-list" id="settingsCategoryList"></div>
+      <div class="settings-add-row">
+        <input type="text" id="newCategoryEmojiInput" placeholder="Emoji" style="width:64px;flex:none;text-align:center">
+        <input type="text" id="newCategoryInput" placeholder="Ny kategori…" onkeydown="if(event.key==='Enter') addCategory()" style="flex:1">
+        <button class="btn btn-primary btn-sm" onclick="addCategory()">+ Lägg till</button>
+      </div>
+    </div>
+
+    <!-- EXPORT / IMPORT -->
+    <div class="settings-section" style="margin-top:28px">
+      <div class="settings-section-title">💾 Säkerhetskopia</div>
+      <p style="font-size:0.82rem;color:var(--muted);line-height:1.6;margin-bottom:14px">Exportera dina recept som en fil och importera dem på en ny enhet eller efter en rensning.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="exportRecipes()" style="flex:1">⬇️ Exportera recept</button>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('importFileInput').click()" style="flex:1">⬆️ Importera recept</button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none" onchange="importRecipes(event)">
+      </div>
+      <div id="importStatus" style="display:none;margin-top:10px;padding:10px 14px;border-radius:8px;font-size:0.82rem;line-height:1.5"></div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:28px">
+      <button class="btn btn-outline" onclick="closeModal('settingsModal')">Stäng</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let recipes = [];
+let editingId = null;
+let activeCollection = 'Alla';
+let currentPhotoBase64 = null;
+let currentFoodPhotoBase64 = null;
+let scanPhotos = [];
+
+const DEMO = [
+  { id:'demo1', name:'Spaghetti alla Carbonara', category:'dinner', collection:'Italian', time:'25 min', ingredients:'200g spaghetti\n100g pancetta\n2 eggs + 1 yolk\n50g Pecorino Romano\nBlack pepper\nSalt', instructions:'1. Cook spaghetti al dente.\n2. Fry pancetta until crisp.\n3. Whisk eggs with Pecorino.\n4. Drain pasta, toss off heat with pancetta.\n5. Add egg mixture, toss quickly. Season with pepper.', notes:'Classic Roman technique — no cream!', photo:null, emoji:'🍝', favorite:false },
+  { id:'demo2', name:'Lemon Blueberry Muffins', category:'breakfast', collection:'Baking', time:'40 min', ingredients:'2 cups flour\n3/4 cup sugar\n2 tsp baking powder\n1/2 cup butter\n2 eggs\n1/2 cup milk\n1 lemon zested\n1 cup blueberries', instructions:'1. Mix dry ingredients.\n2. Cream butter and sugar, add eggs, milk, zest.\n3. Fold in blueberries.\n4. Bake at 190C for 22 min.', notes:'Frozen blueberries work great too.', photo:null, emoji:'🫐', favorite:true },
+  { id:'demo3', name:'Thai Green Curry', category:'dinner', collection:'Asian', time:'35 min', ingredients:'400ml coconut milk\n2 tbsp green curry paste\n400g chicken breast\n1 zucchini\nFish sauce to taste\nThai basil\nJasmine rice to serve', instructions:'1. Fry curry paste 1 min.\n2. Add coconut milk, simmer 5 min.\n3. Add chicken, cook through.\n4. Add veg, season with fish sauce.\n5. Top with basil.', notes:'Maesri brand paste recommended.', photo:null, emoji:'🍛', favorite:false },
+  { id:'demo4', name:'Classic Banana Bread', category:'breakfast', collection:'Baking', time:'1 hr', ingredients:'3 ripe bananas\n1/3 cup melted butter\n3/4 cup sugar\n1 egg\n1 tsp vanilla\n1 tsp baking soda\nPinch of salt\n1.5 cups flour', instructions:'1. Preheat oven to 175C.\n2. Mash bananas, mix in butter.\n3. Stir in sugar, egg, vanilla.\n4. Mix in baking soda and salt.\n5. Fold in flour.\n6. Pour into loaf pan. Bake 55-60 min.', notes:'Great with chocolate chips added.', photo:null, emoji:'🍌', favorite:false }
+];
+
+// Default categories — can be extended by user
+let customCategories = [];
+const DEFAULT_CATEGORIES = [
+  { id:'dinner',    label:'Middag',   emoji:'🍽' },
+  { id:'lunch',     label:'Lunch',    emoji:'🥗' },
+  { id:'breakfast', label:'Frukost',  emoji:'🍳' },
+  { id:'dessert',   label:'Dessert',  emoji:'🍰' },
+  { id:'snack',     label:'Snack',    emoji:'🥨' }
+];
+const TAG_COLORS = ['tag-dinner','tag-lunch','tag-breakfast','tag-dessert','tag-snack','tag-custom1','tag-custom2','tag-custom3'];
+
+function load() {
+  try {
+    const saved = localStorage.getItem('mise_recipes_v2');
+    recipes = saved ? JSON.parse(saved) : DEMO;
+    const savedCats = localStorage.getItem('mise_custom_categories');
+    customCategories = savedCats ? JSON.parse(savedCats) : [];
+  } catch(e) { recipes = DEMO; customCategories = []; }
+}
+
+function save() {
+  try {
+    localStorage.setItem('mise_recipes_v2', JSON.stringify(recipes));
+    localStorage.setItem('mise_custom_categories', JSON.stringify(customCategories));
+  } catch(e) {}
+}
+
+function getAllCategories() {
+  return [...DEFAULT_CATEGORIES, ...customCategories];
+}
+function emojiFor(id) {
+  const c = getAllCategories().find(x=>x.id===id);
+  return c ? c.emoji : '🍽️';
+}
+function labelFor(id) {
+  const c = getAllCategories().find(x=>x.id===id);
+  return c ? c.label : id;
+}
+function tagClassFor(id) {
+  const idx = getAllCategories().findIndex(x=>x.id===id);
+  return TAG_COLORS[Math.min(idx, TAG_COLORS.length-1)] || 'tag-dinner';
+}
+
+function showView(view) {
+  document.getElementById('view-recipes').style.display = view === 'recipes' ? 'block' : 'none';
+  document.getElementById('view-suggest').style.display = view === 'suggest' ? 'block' : 'none';
+  document.querySelectorAll('nav button').forEach((b, i) => {
+    b.classList.toggle('active', (view==='recipes'&&i===0)||(view==='suggest'&&i===1));
+  });
+  if (view === 'suggest') renderGrid('recipeGridSuggest', recipes);
+}
+
+function renderCard(r) {
+  const ing = r.ingredients ? r.ingredients.split('\n').filter(Boolean).length : 0;
+  return `<div class="recipe-card" onclick="openDetail('${r.id}')">
+    <div class="recipe-card-img">${r.photo ? `<img src="${r.photo}" alt="${r.name}">` : (r.emoji || emojiFor(r.category))}</div>
+    <button class="recipe-fav" onclick="toggleFav(event,'${r.id}')">${r.favorite?'❤️':'🤍'}</button>
+    <div class="recipe-card-body">
+      <div class="recipe-card-tag ${tagClassFor(r.category)}">${labelFor(r.category)}</div>
+      <div class="recipe-card-title">${r.name}</div>
+      <div class="recipe-card-meta">
+        ${r.time?`<span>⏱ ${r.time}</span>`:''}
+        ${ing?`<span>🧂 ${ing} ingredients</span>`:''}
+      </div>
+      ${r.collection?`<div class="recipe-card-collection">📁 ${r.collection}</div>`:''}
+    </div>
+  </div>`;
+}
+
+function renderGrid(id, list) {
+  const el = document.getElementById(id);
+  if (el) el.innerHTML = list.map(renderCard).join('');
+}
+
+function filterRecipes() {
+  const q = (document.getElementById('searchInput').value || '').toLowerCase();
+  const filtered = recipes.filter(r =>
+    (activeCollection === 'Alla' || r.collection === activeCollection) &&
+    (!q || r.name.toLowerCase().includes(q) || (r.ingredients||'').toLowerCase().includes(q) || (r.collection||'').toLowerCase().includes(q))
+  );
+  renderGrid('recipeGrid', filtered);
+  document.getElementById('emptyState').style.display = filtered.length === 0 ? 'block' : 'none';
+}
+
+function renderCollections() {
+  const fromRecipes = [...new Set(recipes.map(r=>r.collection).filter(Boolean))];
+  const customCols = JSON.parse(localStorage.getItem('mise_custom_collections') || '[]');
+  const cols = ['Alla', ...new Set([...fromRecipes, ...customCols])];
+  document.getElementById('collectionsRow').innerHTML = cols.map(c =>
+    `<div class="collection-chip ${activeCollection===c?'active':''}" onclick="filterByCollection('${c}')">${c}</div>`
+  ).join('');
+  const dl = document.getElementById('collectionList');
+  if (dl) dl.innerHTML = cols.slice(1).map(c=>`<option value="${c}">`).join('');
+}
+
+function filterByCollection(col) {
+  activeCollection = col;
+  renderCollections();
+  filterRecipes();
+}
+
+function toggleFav(e, id) {
+  e.stopPropagation();
+  const r = recipes.find(x=>x.id===id);
+  if (r) { r.favorite = !r.favorite; save(); filterRecipes(); }
+}
+
+function openAddModal(id) {
+  editingId = id || null;
+  currentPhotoBase64 = null;
+  const r = id ? recipes.find(x=>x.id===id) : null;
+  document.getElementById('addModalTitle').textContent = id ? 'Redigera recept' : 'Lägg till nytt recept';
+  document.getElementById('recipeName').value = r?.name || '';
+  document.getElementById('recipeCollection').value = r?.collection || '';
+  document.getElementById('recipeCategory').value = r?.category || 'dinner';
+  document.getElementById('recipeTime').value = r?.time || '';
+  document.getElementById('recipeIngredienser').value = r?.ingredients || '';
+  document.getElementById('recipeInstruktioner').value = r?.instructions || '';
+  document.getElementById('recipeSource').value = r?.source || '';
+  document.getElementById('recipeNotes').value = r?.notes || '';
+  document.getElementById('aiExtractStatus').style.display = 'none';
+
+  currentPhotoBase64 = null;
+  currentFoodPhotoBase64 = null;
+
+  // Reset multi-scan
+  scanPhotos = [];
+  renderScanThumbs();
+
+  const foodArea = document.getElementById('foodPhotoArea');
+  if (r?.photo) {
+    foodArea.className = 'photo-upload-area has-image';
+    foodArea.innerHTML = `<img src="${r.photo}" alt="${r.name || 'maträtt'}" style="width:100%;border-radius:10px;max-height:200px;object-fit:cover;display:block"><div style="text-align:center;padding:6px;font-size:0.78rem;color:var(--muted);cursor:pointer" onclick="document.getElementById('foodPhotoInput').click()">Tryck för att byta foto</div>`;
+    currentFoodPhotoBase64 = r.photo;
+  } else {
+    foodArea.className = 'photo-upload-area';
+    foodArea.innerHTML = `<div class="upload-icon">📸</div><p>Lägg till ett foto på hur rätten ser ut<br><small style="opacity:.6">Visas på receptkortet</small></p>`;
+  }
+  document.getElementById('addModal').classList.add('open');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeIfOverlay(e, id) { if (e.target === e.currentTarget) closeModal(id); }
+
+// Multi-image scan
+
+function addScanPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    scanPhotos.push({ dataUrl: e.target.result, mediaType: file.type || 'image/jpeg' });
+    renderScanThumbs();
+  };
+  reader.readAsDataURL(file);
+}
+
+function renderScanThumbs() {
+  const row = document.getElementById('scanThumbsRow');
+  const btn = document.getElementById('scanAnalyzeBtn');
+  if (!row) return;
+  if (scanPhotos.length === 0) {
+    row.style.display = 'none';
+    btn.style.display = 'none';
+    return;
+  }
+  row.style.display = 'flex';
+  btn.style.display = 'inline-flex';
+  const thumbsHtml = scanPhotos.map(function(p, i) {
+    return '<div class="scan-thumb"><img src="' + p.dataUrl + '"><button class="scan-thumb-del" data-idx="' + i + '">✕</button></div>';
+  }).join('');
+  const addMoreBtn = '<div style="width:80px;height:80px;border:2px dashed var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:1.5rem;color:var(--muted);flex-shrink:0" id="scanAddMoreBtn">+</div>';
+  row.innerHTML = thumbsHtml + addMoreBtn;
+  const addMore = document.getElementById('scanAddMoreBtn');
+  if (addMore) addMore.addEventListener('click', function() { document.getElementById('scanInput').click(); });
+  row.querySelectorAll('.scan-thumb-del').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      scanPhotos.splice(parseInt(this.getAttribute('data-idx')), 1);
+      renderScanThumbs();
+    });
+  });
+}
+
+async function analyzeAllScanPhotos() {
+  if (scanPhotos.length === 0) return;
+  showExtract('🤖 Läser av ' + scanPhotos.length + ' bild' + (scanPhotos.length > 1 ? 'er' : '') + '…', '#1c2b3a', '#dde6f0', '#7a94ad');
+  document.getElementById('scanAnalyzeBtn').disabled = true;
+  try {
+    const imageBlocks = scanPhotos.map(function(p) {
+      return { type: 'image', source: { type: 'base64', media_type: p.mediaType, data: p.dataUrl.split(',')[1] } };
+    });
+    var jsonTemplate = '{"name":"","category":"dinner|lunch|breakfast|dessert|snack","time":"","ingredients":"en ingrediens per rad","instructions":"numrerade steg","notes":""}';
+    var prompt = scanPhotos.length > 1
+      ? ('Dessa ' + scanPhotos.length + ' bilder visar olika delar av samma recept. Sätt ihop hela receptet från alla bilder. Returnera ENDAST ett JSON-objekt utan markdown: ' + jsonTemplate)
+      : ('Extrahera receptet från bilden. Returnera ENDAST ett JSON-objekt utan markdown: ' + jsonTemplate + ' Om det inte är ett recept, returnera {"error":"Not a recipe"}.');
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1500,
+        messages: [{ role: 'user', content: [...imageBlocks, { type: 'text', text: prompt }] }]
+      })
+    });
+    const data = await response.json();
+    const text = (data.content || []).map(function(i) { return i.text || ''; }).join('');
+    const parsed = JSON.parse(text.replace(/```json|```/g, '').trim());
+    if (parsed.error) {
+      showExtract('⚠️ Kunde inte hitta ett recept i bilderna. Fyll i manuellt.', '#c0623a', '#fff0ee', '#f8c9c0');
+    } else {
+      if (parsed.name) document.getElementById('recipeName').value = parsed.name;
+      if (parsed.category) document.getElementById('recipeCategory').value = parsed.category;
+      if (parsed.time) document.getElementById('recipeTime').value = parsed.time;
+      if (parsed.ingredients) document.getElementById('recipeIngredienser').value = parsed.ingredients;
+      if (parsed.instructions) document.getElementById('recipeInstruktioner').value = parsed.instructions;
+      if (parsed.notes) document.getElementById('recipeNotes').value = parsed.notes;
+      showExtract('✅ Recept utläst från ' + scanPhotos.length + ' bild' + (scanPhotos.length > 1 ? 'er' : '') + '! Granska och spara.', '#2d7a3a', '#e4f4e8', '#7abd8a');
+    }
+  } catch(err) {
+    showExtract('⚠️ Något gick fel. Försök igen eller fyll i manuellt.', '#c0623a', '#fff0ee', '#f8c9c0');
+  }
+  document.getElementById('scanAnalyzeBtn').disabled = false;
+}
+
+function handleFoodPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    currentFoodPhotoBase64 = e.target.result;
+    const area = document.getElementById('foodPhotoArea');
+    area.className = 'photo-upload-area has-image';
+    area.innerHTML = `<img src="${currentFoodPhotoBase64}" alt="maträtt" style="width:100%;border-radius:10px;max-height:200px;object-fit:cover;display:block"><div style="text-align:center;padding:6px;font-size:0.78rem;color:var(--muted);cursor:pointer" onclick="document.getElementById('foodPhotoInput').click()">Tryck för att byta foto</div>`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function showExtract(msg, color, bg, border) {
+  const el = document.getElementById('aiExtractStatus');
+  el.style.display = 'block';
+  el.style.color = color;
+  el.style.background = bg;
+  el.style.borderColor = border;
+  document.getElementById('aiExtractMsg').textContent = msg;
+}
+
+function saveRecipe() {
+  const name = document.getElementById('recipeName').value.trim();
+  if (!name) { showToast('Ange ett receptnamn'); return; }
+  const existingPhoto = editingId ? recipes.find(x=>x.id===editingId)?.photo : null;
+  const existingScanPhoto = editingId ? recipes.find(x=>x.id===editingId)?.scanPhoto : null;
+  const r = {
+    id: editingId || 'r' + Date.now(),
+    name,
+    collection: document.getElementById('recipeCollection').value.trim(),
+    category: document.getElementById('recipeCategory').value,
+    time: document.getElementById('recipeTime').value.trim(),
+    ingredients: document.getElementById('recipeIngredienser').value.trim(),
+    instructions: document.getElementById('recipeInstruktioner').value.trim(),
+    source: document.getElementById('recipeSource').value.trim(),
+    notes: document.getElementById('recipeNotes').value.trim(),
+    photo: currentFoodPhotoBase64 || existingPhoto,
+    scanPhoto: currentPhotoBase64 || existingScanPhoto,
+    emoji: emojiFor(document.getElementById('recipeCategory').value),
+    favorite: editingId ? (recipes.find(x=>x.id===editingId)?.favorite || false) : false
+  };
+  if (editingId) {
+    const idx = recipes.findIndex(x=>x.id===editingId);
+    if (idx > -1) recipes[idx] = r; else recipes.unshift(r);
+  } else {
+    recipes.unshift(r);
+  }
+  currentPhotoBase64 = null;
+  currentFoodPhotoBase64 = null;
+  save(); renderCollections(); filterRecipes(); closeModal('addModal');
+  showToast(editingId ? 'Recept uppdaterat! ✓' : 'Recept sparat! 🎉');
+}
+
+function openDetail(id) {
+  const r = recipes.find(x=>x.id===id);
+  if (!r) return;
+  const ingLines = (r.ingredients||'').split('\n').filter(Boolean).map(i=>`<li>${i}</li>`).join('');
+  const steps = (r.instructions||'').split('\n').filter(Boolean).map(s=>`<li>${s}</li>`).join('');
+  document.getElementById('detailModalContent').innerHTML = `
+    <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+    <div class="recipe-detail-img">${r.photo?`<img src="${r.photo}" alt="${r.name}">`:(r.emoji||emojiMap[r.category]||'🍽️')}</div>
+    <div class="recipe-detail-header">
+      <div class="recipe-card-tag ${tagClassFor(r.category)}">${labelFor(r.category)}</div>
+      <h2>${r.name}</h2>
+      <div class="recipe-meta-row">
+        ${r.time?`<span>⏱ ${r.time}</span>`:''}
+        ${r.collection?`<span>📁 ${r.collection}</span>`:''}
+      </div>
+    </div>
+    ${r.ingredients?`<div class="recipe-detail-section"><h4>Ingredienser</h4><ul>${ingLines}</ul></div>`:''}
+    ${r.instructions?`<div class="recipe-detail-section"><h4>Instruktioner</h4><ul>${steps}</ul></div>`:''}
+    ${r.source?`<div class="recipe-detail-section"><h4>Källa</h4><div class="recipe-source"><a href="${r.source.startsWith('http')?r.source:'#'}" target="_blank" rel="noopener" style="color:var(--terracotta);text-decoration:none;font-size:0.88rem;word-break:break-all" ${r.source.startsWith('http')?'':'style="cursor:default;pointer-events:none"'}>${r.source.startsWith('http')?'🔗 '+r.source:'📖 '+r.source}</a></div></div>`:''}
+    ${r.notes?`<div class="recipe-detail-section"><h4>Anteckningar</h4><div class="recipe-notes">${r.notes}</div></div>`:''}
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="editRecipe('${r.id}')">✏️ Redigera</button>
+      <button class="btn btn-outline" style="color:var(--terracotta);border-color:var(--terracotta)" onclick="deleteRecipe('${r.id}')">🗑 Ta bort</button>
+    </div>`;
+  document.getElementById('detailModal').classList.add('open');
+}
+
+function editRecipe(id) { closeModal('detailModal'); setTimeout(()=>openAddModal(id), 200); }
+function deleteRecipe(id) {
+  if (!confirm('Ta bort det här receptet?')) return;
+  recipes = recipes.filter(x=>x.id!==id);
+  save(); closeModal('detailModal'); renderCollections(); filterRecipes();
+  showToast('Recept borttaget.');
+}
+
+async function askAI() {
+  const q = (document.getElementById('aiInput').value || '').trim();
+  if (!q) return;
+  document.getElementById('aiLoading').classList.add('visible');
+  document.getElementById('aiResponse').classList.remove('visible');
+  const recipeList = recipes.map(r=>`- ${r.name} (${r.category}, ${r.collection||'uncategorised'}, ${r.time||'?'}) | Ingredienser: ${(r.ingredients||'').split('\n').slice(0,5).join(', ')}`).join('\n');
+  try {
+    const resp = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        system: `Du är en varm och hjälpsam personlig kockassistent. Användarens sparade recept är:\n\n${recipeList}\n\nHjälp dem att välja vad de ska laga, föreslå måltider och svara på matlagningsfrågor. Var kortfattad, vänlig och specifik. Max 3 korta stycken. Inga markdown-rubriker.`,
+        messages: [{ role: "user", content: q }]
+      })
+    });
+    const data = await resp.json();
+    const text = data.content?.map(i=>i.text||'').join('') || "Jag kunde inte komma på ett förslag just nu.";
+    document.getElementById('aiResponse').textContent = text;
+    document.getElementById('aiResponse').classList.add('visible');
+  } catch(e) {
+    document.getElementById('aiResponse').textContent = "Hoppsan, något gick fel. Försök igen!";
+    document.getElementById('aiResponse').classList.add('visible');
+  }
+  document.getElementById('aiLoading').classList.remove('visible');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+function openSettingsModal() {
+  renderSettingsCollections();
+  renderSettingsCategories();
+  rebuildCategorySelect();
+  // Clear any leftover input values
+  const ni = document.getElementById('newCategoryInput'); if(ni) ni.value='';
+  const ei = document.getElementById('newCategoryEmojiInput'); if(ei) ei.value='';
+  const ci = document.getElementById('newCollectionInput'); if(ci) ci.value='';
+  document.getElementById('settingsModal').classList.add('open');
+}
+
+function getCustomCols() {
+  try { return JSON.parse(localStorage.getItem('mise_custom_collections') || '[]'); } catch(e) { return []; }
+}
+function saveCustomCols(arr) {
+  localStorage.setItem('mise_custom_collections', JSON.stringify(arr));
+}
+
+function renderSettingsCollections() {
+  const fromRecipes = [...new Set(recipes.map(r=>r.collection).filter(Boolean))];
+  const custom = getCustomCols();
+  const all = [...new Set([...fromRecipes, ...custom])];
+  const list = document.getElementById('settingsCollectionList');
+  if (!list) return;
+  if (all.length === 0) {
+    list.innerHTML = '<div class="settings-empty">Inga samlingar ännu.</div>';
+    return;
+  }
+  list.innerHTML = all.map(c => {
+    const count = recipes.filter(r=>r.collection===c).length;
+    const safe = c.replace(/'/g, "\'");
+    return `<div class="settings-item">
+      <span>${c}</span>
+      <span class="item-count">${count} recept</span>
+      <button class="settings-item-del" onclick="deleteCollection('${safe}')" title="Ta bort">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function renderSettingsCategories() {
+  const list = document.getElementById('settingsCategoryList');
+  if (!list) return;
+  const all = getAllCategories();
+  if (all.length === 0) { list.innerHTML = '<div class="settings-empty">Inga kategorier.</div>'; return; }
+  list.innerHTML = all.map(c => {
+    const count = recipes.filter(r => r.category === c.id).length;
+    const isDefault = DEFAULT_CATEGORIES.some(x => x.id === c.id);
+    const delBtn = isDefault
+      ? '<span style="font-size:0.7rem;color:var(--muted);padding:2px 8px;border-radius:4px;background:var(--border)">Standard</span>'
+      : '<button class="settings-item-del cat-del-btn" data-catid="' + c.id + '" title="Ta bort">✕</button>';
+    return '<div class="settings-item"><span>' + c.emoji + ' ' + c.label + '</span><span class="item-count">' + count + ' recept</span>' + delBtn + '</div>';
+  }).join('');
+  // Attach delete listeners via data attribute (avoids all escaping issues)
+  list.querySelectorAll('.cat-del-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      deleteCategory(this.getAttribute('data-catid'));
+    });
+  });
+}
+
+function addCollection() {
+  const input = document.getElementById('newCollectionInput');
+  const val = (input.value || '').trim();
+  if (!val) { showToast('Ange ett namn'); return; }
+  const existing = [...new Set([...recipes.map(r=>r.collection).filter(Boolean), ...getCustomCols()])];
+  if (existing.map(x=>x.toLowerCase()).includes(val.toLowerCase())) {
+    showToast('Samlingen finns redan'); return;
+  }
+  const cols = getCustomCols();
+  cols.push(val);
+  saveCustomCols(cols);
+  input.value = '';
+  renderSettingsCollections();
+  renderCollections();
+  showToast('✓ Samling tillagd!');
+}
+
+function deleteCollection(name) {
+  const count = recipes.filter(r=>r.collection===name).length;
+  if (count > 0) {
+    showConfirm(`"${name}" används av ${count} recept. Ta bort samlingen ändå? Recepten finns kvar.`, () => {
+      doDeleteCollection(name);
+    });
+  } else {
+    doDeleteCollection(name);
+  }
+}
+
+function doDeleteCollection(name) {
+  recipes.forEach(r=>{ if(r.collection===name) r.collection=''; });
+  const cols = getCustomCols().filter(c=>c!==name);
+  saveCustomCols(cols);
+  save(); renderCollections(); filterRecipes(); renderSettingsCollections();
+  showToast('Samling borttagen.');
+}
+
+function addCategory() {
+  const nameInput = document.getElementById('newCategoryInput');
+  const emojiInput = document.getElementById('newCategoryEmojiInput');
+  if (!nameInput) return;
+  const label = (nameInput.value || '').trim();
+  const emoji = (emojiInput ? emojiInput.value.trim() : '') || '🍴';
+  if (!label) { showToast('Ange ett kategorinamn'); return; }
+  const id = 'cat_' + Date.now();
+  customCategories.push({ id: id, label: label, emoji: emoji });
+  nameInput.value = '';
+  if (emojiInput) emojiInput.value = '';
+  save();
+  rebuildCategorySelect();
+  renderSettingsCategories();
+  showToast('✓ Kategori tillagd!');
+}
+
+function deleteCategory(id) {
+  const count = recipes.filter(r=>r.category===id).length;
+  if (count > 0) {
+    showConfirm(`Kategorin används av ${count} recept. Ta bort ändå?`, () => doDeleteCategory(id));
+  } else {
+    doDeleteCategory(id);
+  }
+}
+
+function doDeleteCategory(id) {
+  customCategories = customCategories.filter(c=>c.id!==id);
+  save(); rebuildCategorySelect(); renderSettingsCategories(); filterRecipes();
+  showToast('Kategori borttagen.');
+}
+
+// In-app confirm dialog (replaces window.confirm which can be blocked)
+function showConfirm(msg, onYes) {
+  let overlay = document.getElementById('confirmOverlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'confirmOverlay';
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(13,17,23,0.7);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px';
+    overlay.innerHTML = `<div style="background:var(--warm-white);border-radius:16px;padding:28px 32px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.3)">
+      <p id="confirmMsg" style="font-size:0.95rem;line-height:1.6;margin-bottom:20px;color:var(--ink)"></p>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button onclick="document.getElementById('confirmOverlay').remove()" class="btn btn-outline btn-sm">Avbryt</button>
+        <button id="confirmYesBtn" class="btn btn-primary btn-sm" style="background:#c0392b;border-color:#c0392b">Ta bort</button>
+      </div>
+    </div>`;
+    document.body.appendChild(overlay);
+  }
+  document.getElementById('confirmMsg').textContent = msg;
+  document.getElementById('confirmYesBtn').onclick = () => { overlay.remove(); onYes(); };
+  overlay.style.display = 'flex';
+}
+
+function rebuildCategorySelect() {
+  const sel = document.getElementById('recipeCategory');
+  if (!sel) return;
+  const current = sel.value;
+  sel.innerHTML = getAllCategories().map(function(c) {
+    return '<option value="' + c.id + '">' + c.emoji + ' ' + c.label + '</option>';
+  }).join('');
+  if (current) sel.value = current;
+}
+
+function exportRecipes() {
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    recipes: recipes,
+    customCategories: customCategories,
+    customCollections: getCustomCols()
+  };
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = 'rakels-recept-' + date + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('✓ ' + recipes.length + ' recept exporterade!');
+}
+
+function importRecipes(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById('importStatus');
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const data = JSON.parse(e.target.result);
+
+      // Validate it looks like our format
+      if (!data.recipes || !Array.isArray(data.recipes)) {
+        showImportStatus('❌ Ogiltig fil — kunde inte läsa recepten.', '#fce4e4', '#c0392b');
+        return;
+      }
+
+      const incoming = data.recipes;
+      const existingIds = new Set(recipes.map(r => r.id));
+      let added = 0;
+      let skipped = 0;
+
+      incoming.forEach(function(r) {
+        if (existingIds.has(r.id)) {
+          skipped++;
+        } else {
+          recipes.unshift(r);
+          added++;
+        }
+      });
+
+      // Merge custom categories
+      if (data.customCategories && Array.isArray(data.customCategories)) {
+        const existingCatIds = new Set(customCategories.map(c => c.id));
+        data.customCategories.forEach(function(c) {
+          if (!existingCatIds.has(c.id)) customCategories.push(c);
+        });
+      }
+
+      // Merge custom collections
+      if (data.customCollections && Array.isArray(data.customCollections)) {
+        const existing = getCustomCols();
+        const merged = [...new Set([...existing, ...data.customCollections])];
+        saveCustomCols(merged);
+      }
+
+      save();
+      rebuildCategorySelect();
+      renderCollections();
+      filterRecipes();
+      renderSettingsCollections();
+      renderSettingsCategories();
+
+      let msg = '✅ ' + added + ' recept importerade!';
+      if (skipped > 0) msg += ' (' + skipped + ' redan sparade hoppades över)';
+      showImportStatus(msg, '#e4f4e8', '#2d7a3a');
+      showToast('✓ Import klar!');
+
+    } catch(err) {
+      showImportStatus('❌ Kunde inte läsa filen. Kontrollera att det är rätt format.', '#fce4e4', '#c0392b');
+    }
+    // Reset input so same file can be imported again if needed
+    event.target.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function showImportStatus(msg, bg, color) {
+  const el = document.getElementById('importStatus');
+  if (!el) return;
+  el.style.display = 'block';
+  el.style.background = bg;
+  el.style.color = color;
+  el.style.border = '1px solid ' + color;
+  el.textContent = msg;
+}
+
+function toggleClear(inputId, btnId) {
+  const val = document.getElementById(inputId).value;
+  document.getElementById(btnId).classList.toggle('visible', val.length > 0);
+}
+
+function clearInput(inputId, btnId, callback) {
+  document.getElementById(inputId).value = '';
+  document.getElementById(btnId).classList.remove('visible');
+  callback();
+}
+
+load(); rebuildCategorySelect(); renderCollections(); filterRecipes();
+</script>
+</body>
+</html>
